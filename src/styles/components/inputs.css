@@ -1,0 +1,13 @@
+/* Inputs */
+md-filled-text-field,
+md-outlined-text-field {
+  width: 100%;
+}
+
+/* Checkbox, Radio, Switch */
+.input-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
