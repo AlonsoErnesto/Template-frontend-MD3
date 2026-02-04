@@ -1,5 +1,9 @@
+/* eslint-disable complexity */
+/* eslint-disable no-console */
 /* eslint-disable max-lines */
 'use client';
+
+import { useState } from 'react';
 
 import {
   Badge,
@@ -9,8 +13,9 @@ import {
   Checkbox,
   Chips,
   CircularProgress,
+  ComplexSubmenuDemo,
+  DataDisplayDemos,
   DatePicker,
-  Dialog,
   Divider,
   ExtendedFab,
   Fab,
@@ -21,9 +26,7 @@ import {
   LinearProgress,
   List,
   Menu,
-  NavigationBar,
-  NavigationDrawer,
-  NavigationRail,
+  OverlayDemos,
   PrimaryTab,
   Radio,
   SecondaryTab,
@@ -31,22 +34,34 @@ import {
   SegmentedButton,
   SegmentedButtonSet,
   Select,
+  SimpleMenuDemo,
   Slider,
   SplitButton,
   Switch,
   Tabs,
   TextField,
   TimePicker,
+  Toolbar,
 } from '@/shared/components/ui';
-import { useState } from 'react';
+import { AlertSnackbar } from './feedback/AlertSnackbar';
 
-/* Note: BrandedFab is exported from Fab.tsx but maybe not from index.ts. Let's check index.ts in the next step if needed.
-Actually index.ts exports buttons which exports Fab.tsx. */
-
-// eslint-disable-next-line max-lines-per-function
+// eslint-disable-next-line max-lines-per-function, sonarjs/cognitive-complexity
 export default function AllMaterialComponents() {
-  const [activeTab, setActiveTab] = useState(0);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [showPrimaryAlert, setShowPrimaryAlert] = useState(false);
+  const [showErrorAlert, setShowErrorAlert] = useState(false);
+  const [showSuccessAlert, setShowSuccessAlert] = useState(false);
+  const [showFloatingToolbar, setShowFloatingToolbar] = useState(true);
+  const [showFixedToolbar, setShowFixedToolbar] = useState(true);
+  const [floatingPosition, setFloatingPosition] = useState<'bottom' | 'top' | 'left' | 'right'>(
+    'bottom',
+  );
+  const [fixedPosition, setFixedPosition] = useState<'bottom' | 'top' | 'left' | 'right'>('bottom');
+  const [floatingColor, setFloatingColor] = useState<
+    'primary' | 'secondary' | 'tertiary' | 'surface'
+  >('surface');
+  const [fixedColor, setFixedColor] = useState<'primary' | 'secondary' | 'tertiary' | 'surface'>(
+    'surface',
+  );
 
   return (
     <div className="catalog-container">
@@ -61,7 +76,7 @@ export default function AllMaterialComponents() {
       </header>
 
       {/* ACTIONS SECTION */}
-      <Section title="Actions & Buttons ">
+      <Section title="Actions & Buttons">
         <CatalogCard title="Common Buttons">
           <div className="flex-wrap-center" style={{ gap: '16px' }}>
             <Button variant="filled">Filled</Button>
@@ -86,7 +101,6 @@ export default function AllMaterialComponents() {
             <ExtendedFab label="Create New">
               <Icon slot="icon">add</Icon>
             </ExtendedFab>
-            {/* Added Branded FAB */}
             <Fab
               style={
                 {
@@ -139,11 +153,7 @@ export default function AllMaterialComponents() {
         <CatalogCard
           title="Fab Speed Dial"
           style={
-            {
-              minHeight: '400px',
-              display: 'flex',
-              alignItems: 'center',
-            } as React.CSSProperties
+            { minHeight: '300px', display: 'flex', alignItems: 'center' } as React.CSSProperties
           }
         >
           <div className="flex-wrap-center" style={{ paddingBottom: '2rem' }}>
@@ -156,7 +166,6 @@ export default function AllMaterialComponents() {
         </CatalogCard>
       </Section>
 
-      {/* DATA DISPLAY & FEEDBACK */}
       <Section title="Communication & Data Display">
         <CatalogCard title="Progress Indicators">
           <div className="flex-col-centered">
@@ -169,12 +178,6 @@ export default function AllMaterialComponents() {
           </div>
         </CatalogCard>
 
-        {/* <CatalogCard title="Expressive Loading">
-          <div className="flex-wrap-center">
-            <LoadingIndicator size="large" variant="primary" />
-          </div>
-        </CatalogCard> */}
-
         <CatalogCard title="Badges & Icons">
           <div className="flex-wrap-center" style={{ gap: '2rem' }}>
             <div className="badge-wrapper">
@@ -183,7 +186,7 @@ export default function AllMaterialComponents() {
             </div>
             <div className="badge-wrapper">
               <Icon style={{ fontSize: '1.75rem' }}>mail</Icon>
-              <div className="badge-dot" /> {/* Dot variant */}
+              <div className="badge-dot" />
             </div>
             <Icon>verified</Icon>
             <Icon>bolt</Icon>
@@ -261,12 +264,8 @@ export default function AllMaterialComponents() {
         </CatalogCard>
 
         <CatalogCard title="Date & Time Pickers">
-          <div className="picker-demo-container">
+          <div className="flex-col-gap-3">
             <DatePicker label="Pick a Date" />
-          </div>
-        </CatalogCard>
-        <CatalogCard title="Date & Time Pickers">
-          <div className="picker-demo-container">
             <TimePicker label="Pick a Time" />
           </div>
         </CatalogCard>
@@ -303,144 +302,6 @@ export default function AllMaterialComponents() {
             </div>
           </div>
         </CatalogCard>
-
-        <div className="catalog-grid-full">
-          <Section title="Navigation Showcase">
-            <CatalogCard title="Navigation Bar (Full Width)" className="catalog-grid-full">
-              <div className="navigation-bar-full-width">
-                <NavigationBar
-                  activeIndex={activeTab}
-                  onTabChange={setActiveTab}
-                  items={[
-                    { id: '1', label: 'Home', icon: 'home' },
-                    { id: '2', label: 'Search', icon: 'search' },
-                    { id: '3', label: 'Explore', icon: 'explore' },
-                    { id: '4', label: 'Account', icon: 'person', badgeValue: '2' },
-                  ]}
-                />
-              </div>
-            </CatalogCard>
-
-            <div style={{ height: '32px' }} className="catalog-grid-full" />
-
-            <CatalogCard
-              title="Navigation Rail & Drawer (Interactive Layout)"
-              className="catalog-grid-full"
-            >
-              <div className="navigation-demo-container">
-                <NavigationRail
-                  activeIndex={0}
-                  items={[
-                    { id: '1', label: 'Mail', icon: 'mail' },
-                    { id: '2', label: 'Chat', icon: 'chat' },
-                    { id: '3', label: 'Rooms', icon: 'groups' },
-                    { id: '4', label: 'Meet', icon: 'video_camera_front' },
-                  ]}
-                />
-
-                <NavigationDrawer opened={isDrawerOpen} className="drawer-demo">
-                  <List>
-                    <div style={{ padding: '1.5rem', fontWeight: 600, fontSize: '1.25rem' }}>
-                      Mail
-                    </div>
-                    <div
-                      style={
-                        {
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0.75rem',
-                          padding: '0.75rem 1.5rem',
-                          backgroundColor: 'var(--md-sys-color-secondary-container)',
-                          borderRadius: '0 6.25rem 6.25rem 0',
-                          marginRight: '0.75rem',
-                          color: 'var(--md-sys-color-on-secondary-container)',
-                        } as React.CSSProperties
-                      }
-                    >
-                      <Icon>inbox</Icon> <span>Inbox</span>
-                    </div>
-                    <div
-                      style={
-                        {
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0.75rem',
-                          padding: '0.75rem 1.5rem',
-                        } as React.CSSProperties
-                      }
-                    >
-                      <Icon>send</Icon> <span>Sent</span>
-                    </div>
-                    <div
-                      style={
-                        {
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0.75rem',
-                          padding: '0.75rem 1.5rem',
-                        } as React.CSSProperties
-                      }
-                    >
-                      <Icon>favorite</Icon> <span>Starred</span>
-                    </div>
-                    <Divider />
-                    <div style={{ padding: '1rem 1.5rem', opacity: 0.6, fontSize: '0.875rem' }}>
-                      Labels
-                    </div>
-                    <div
-                      style={
-                        {
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0.75rem',
-                          padding: '0.75rem 1.5rem',
-                        } as React.CSSProperties
-                      }
-                    >
-                      <Icon>label</Icon> <span>Work</span>
-                    </div>
-                  </List>
-                </NavigationDrawer>
-
-                <div className="demo-showcase-content">
-                  <div className="demo-max-width-wrapper">
-                    <header
-                      style={
-                        {
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                        } as React.CSSProperties
-                      }
-                    >
-                      <h2 style={{ fontSize: '2rem', margin: 0 }}>Dashboard Example</h2>
-                      <Button variant="outlined" onClick={() => setIsDrawerOpen(!isDrawerOpen)}>
-                        Toggle Drawer
-                      </Button>
-                    </header>
-                    <Card variant="filled" style={{ padding: '1.5rem' }}>
-                      <h3 style={{ marginTop: 0 }}>Welcome back, User</h3>
-                      <p style={{ opacity: 0.8 }}>
-                        This demo shows how navigation components work together in a real layout.
-                        Use the button above to toggle the Navigation Drawer.
-                      </p>
-                    </Card>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                      <Card variant="outlined" style={{ padding: '1.5rem' }}>
-                        <div style={{ fontWeight: 600 }}>Active Projects</div>
-                        <div style={{ fontSize: '2.5rem', fontWeight: 800 }}>12</div>
-                      </Card>
-                      <Card variant="outlined" style={{ padding: '1.5rem' }}>
-                        <div style={{ fontWeight: 600 }}>Total Hours</div>
-                        <div style={{ fontSize: '2.5rem', fontWeight: 800 }}>148</div>
-                      </Card>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </CatalogCard>
-          </Section>
-        </div>
 
         <CatalogCard title="Overlays & Triggers">
           <div className="flex-wrap-center" style={{ gap: '16px' }}>
@@ -484,36 +345,271 @@ export default function AllMaterialComponents() {
         </CatalogCard>
       </Section>
 
-      {/* DIALOG COMPONENT (outside of normal flow) */}
-      <Dialog id="catalog-dialog">
-        <div slot="headline">Confirm Action</div>
-        <div slot="content">
-          This is a high-fidelity Material Design 3 dialog. It supports slots for headlines,
-          content, and actions.
+      <Section title="Sheets">
+        <CatalogCard title="Bottom sheets">
+          <div className="flex-wrap-center" style={{ gap: '16px' }}>
+            <Button
+              variant="filled"
+              onClick={() =>
+                (
+                  document.getElementById('catalog-sheet') as HTMLElement & { show: () => void }
+                )?.show()
+              }
+            >
+              Open Sheet
+            </Button>
+          </div>
+        </CatalogCard>
+        <CatalogCard title="Side sheets">
+          <div className="flex-wrap-center" style={{ gap: '16px' }}>
+            <Button
+              variant="filled"
+              onClick={() =>
+                (
+                  document.getElementById('stepped-sheet-demo') as HTMLElement & {
+                    show: () => void;
+                  }
+                )?.show()
+              }
+            >
+              Open Form
+            </Button>
+          </div>
+        </CatalogCard>
+      </Section>
+
+      <OverlayDemos />
+
+      <Section title="Carousel">
+        <div className="catalog-grid-full">
+          <DataDisplayDemos />
         </div>
-        <div slot="actions">
-          <Button
-            variant="text"
-            onClick={() =>
-              (
-                document.getElementById('catalog-dialog') as HTMLElement & { close: () => void }
-              )?.close()
-            }
-          >
-            Cancel
-          </Button>
-          <Button
-            variant="filled"
-            onClick={() =>
-              (
-                document.getElementById('catalog-dialog') as HTMLElement & { close: () => void }
-              )?.close()
-            }
-          >
-            Accept
-          </Button>
-        </div>
-      </Dialog>
+      </Section>
+      {/* Add submenu component */}
+      <Section title="Menus and Submenus (fixed)">
+        <CatalogCard title="Simple Menu">
+          <div className="menu-demo-card-content">
+            <SimpleMenuDemo />
+          </div>
+        </CatalogCard>
+        <CatalogCard title="Complex Submenu" style={{ overflow: 'visible' } as React.CSSProperties}>
+          <div className="complex-menu-demo-card-content">
+            <ComplexSubmenuDemo />
+          </div>
+        </CatalogCard>
+      </Section>
+
+      {/* Alert snackbar */}
+      <Section title="Alert snack">
+        <CatalogCard title="Alert">
+          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+            <Button variant="filled" onClick={() => setShowPrimaryAlert(true)}>
+              Show Primary Alert
+            </Button>
+            <Button variant="filled" onClick={() => setShowErrorAlert(true)}>
+              Show Error Alert
+            </Button>
+            <Button variant="filled" onClick={() => setShowSuccessAlert(true)}>
+              Show Success Alert
+            </Button>
+          </div>
+
+          <AlertSnackbar
+            open={showPrimaryAlert}
+            icon="notifications"
+            description="This is a primary notification message"
+            color="primary"
+            position="bottom-center"
+            onClose={() => setShowPrimaryAlert(false)}
+          />
+
+          <AlertSnackbar
+            open={showErrorAlert}
+            icon="error"
+            description="This is an error notification message"
+            color="error"
+            position="top-right"
+            onClose={() => setShowErrorAlert(false)}
+          />
+
+          <AlertSnackbar
+            open={showSuccessAlert}
+            icon="check_circle"
+            description="This is a success notification message"
+            color="success"
+            position="bottom-left"
+            onClose={() => setShowSuccessAlert(false)}
+          />
+        </CatalogCard>
+      </Section>
+      {/* Toolbar component */}
+      <Section title="Toolbar">
+        <CatalogCard title="Floating Toolbar">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {/* Visibility Control */}
+            <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+              <Button variant="filled" onClick={() => setShowFloatingToolbar(!showFloatingToolbar)}>
+                {showFloatingToolbar ? 'Hide' : 'Show'} Floating Toolbar
+              </Button>
+            </div>
+
+            {/* Position Controls */}
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '14px', fontWeight: 500, minWidth: '60px' }}>Position:</span>
+              <Button
+                variant={floatingPosition === 'top' ? 'filled' : 'outlined'}
+                onClick={() => setFloatingPosition('top')}
+              >
+                Top
+              </Button>
+              <Button
+                variant={floatingPosition === 'bottom' ? 'filled' : 'outlined'}
+                onClick={() => setFloatingPosition('bottom')}
+              >
+                Bottom
+              </Button>
+              <Button
+                variant={floatingPosition === 'left' ? 'filled' : 'outlined'}
+                onClick={() => setFloatingPosition('left')}
+              >
+                Left
+              </Button>
+              <Button
+                variant={floatingPosition === 'right' ? 'filled' : 'outlined'}
+                onClick={() => setFloatingPosition('right')}
+              >
+                Right
+              </Button>
+            </div>
+
+            {/* Color Controls */}
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '14px', fontWeight: 500, minWidth: '60px' }}>Color:</span>
+              <Button
+                variant={floatingColor === 'primary' ? 'filled' : 'outlined'}
+                onClick={() => setFloatingColor('primary')}
+              >
+                Primary
+              </Button>
+              <Button
+                variant={floatingColor === 'secondary' ? 'filled' : 'outlined'}
+                onClick={() => setFloatingColor('secondary')}
+              >
+                Secondary
+              </Button>
+              <Button
+                variant={floatingColor === 'tertiary' ? 'filled' : 'outlined'}
+                onClick={() => setFloatingColor('tertiary')}
+              >
+                Tertiary
+              </Button>
+              <Button
+                variant={floatingColor === 'surface' ? 'filled' : 'outlined'}
+                onClick={() => setFloatingColor('surface')}
+              >
+                Surface
+              </Button>
+            </div>
+          </div>
+
+          <Toolbar
+            variant="floating"
+            position={floatingPosition}
+            visible={showFloatingToolbar}
+            colorTheme={floatingColor}
+            items={[
+              { icon: 'download', onClick: () => console.log('Download clicked') },
+              { icon: 'email', onClick: () => console.log('Email clicked') },
+              { icon: 'delete', onClick: () => console.log('Delete clicked') },
+              { icon: 'alarm', onClick: () => console.log('Alarm clicked') },
+              { icon: 'star', onClick: () => console.log('Star clicked') },
+            ]}
+          />
+        </CatalogCard>
+
+        <CatalogCard title="Fixed Toolbar" style={{ overflow: 'visible' } as React.CSSProperties}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            {/* Visibility Control */}
+            <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+              <Button variant="filled" onClick={() => setShowFixedToolbar(!showFixedToolbar)}>
+                {showFixedToolbar ? 'Hide' : 'Show'} Fixed Toolbar
+              </Button>
+            </div>
+
+            {/* Position Controls */}
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '14px', fontWeight: 500, minWidth: '60px' }}>Position:</span>
+              <Button
+                variant={fixedPosition === 'top' ? 'filled' : 'outlined'}
+                onClick={() => setFixedPosition('top')}
+              >
+                Top
+              </Button>
+              <Button
+                variant={fixedPosition === 'bottom' ? 'filled' : 'outlined'}
+                onClick={() => setFixedPosition('bottom')}
+              >
+                Bottom
+              </Button>
+              <Button
+                variant={fixedPosition === 'left' ? 'filled' : 'outlined'}
+                onClick={() => setFixedPosition('left')}
+              >
+                Left
+              </Button>
+              <Button
+                variant={fixedPosition === 'right' ? 'filled' : 'outlined'}
+                onClick={() => setFixedPosition('right')}
+              >
+                Right
+              </Button>
+            </div>
+
+            {/* Color Controls */}
+            <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '14px', fontWeight: 500, minWidth: '60px' }}>Color:</span>
+              <Button
+                variant={fixedColor === 'primary' ? 'filled' : 'outlined'}
+                onClick={() => setFixedColor('primary')}
+              >
+                Primary
+              </Button>
+              <Button
+                variant={fixedColor === 'secondary' ? 'filled' : 'outlined'}
+                onClick={() => setFixedColor('secondary')}
+              >
+                Secondary
+              </Button>
+              <Button
+                variant={fixedColor === 'tertiary' ? 'filled' : 'outlined'}
+                onClick={() => setFixedColor('tertiary')}
+              >
+                Tertiary
+              </Button>
+              <Button
+                variant={fixedColor === 'surface' ? 'filled' : 'outlined'}
+                onClick={() => setFixedColor('surface')}
+              >
+                Surface
+              </Button>
+            </div>
+          </div>
+
+          <Toolbar
+            variant="fixed"
+            position={fixedPosition}
+            visible={showFixedToolbar}
+            colorTheme={fixedColor}
+            items={[
+              { icon: 'arrow_back', onClick: () => console.log('Back clicked') },
+              { icon: 'arrow_forward', onClick: () => console.log('Forward clicked') },
+              { icon: 'add', onClick: () => console.log('Add clicked') },
+              { icon: 'grid_view', onClick: () => console.log('Grid clicked') },
+              { icon: 'more_vert', onClick: () => console.log('More clicked') },
+            ]}
+          />
+        </CatalogCard>
+      </Section>
     </div>
   );
 }

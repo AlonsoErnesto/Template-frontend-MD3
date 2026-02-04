@@ -194,6 +194,26 @@
   align-items: center;
 }
 
+.menu-demo-card-content {
+  min-height: 250px;
+  gap: 16px;
+  padding: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.complex-menu-demo-card-content {
+  min-height: 400px;
+  gap: 16px;
+  padding: 2rem;
+  overflow: visible;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
 .picker-demo-container {
   min-height: 450px;
   display: flex;
